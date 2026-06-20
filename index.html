@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Father's Day, Papa!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(circle at center, #0f172a, #020617);
+            font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden; 
+            perspective: 1200px;
+        }
+
+        /* --- IMMERSIVE 3D ENVELOPE (SCREEN 1) --- */
+        .envelope-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            background: radial-gradient(circle at center, #1e1b4b, #090514);
+            transition: all 1.2s cubic-bezier(0.7, 0, 0.3, 1);
+        }
+
+        .envelope {
+            position: relative;
+            width: 340px;
+            height: 220px;
+            background: linear-gradient(135deg, #dc2626, #991b1b);
+            border-radius: 0 0 16px 16px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.7);
+            cursor: pointer;
+            transform-style: preserve-3d;
+            transition: transform 0.4s ease;
+        }
+
+        .envelope:hover {
+            transform: scale(1.05) rotateY(-3deg);
+        }
+
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 170px solid transparent;
+            border-right: 170px solid transparent;
+            border-top: 130px solid #ef4444;
+            transform-origin: top;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 4;
+        }
+
+        .envelope-pockets {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #f43f5e 50%, #e11d48 50%);
+            clip-path: polygon(0 40%, 50% 75%, 100% 40%, 100% 100%, 0 100%);
+            border-radius: 0 0 16px 16px;
+            z-index: 3;
+        }
+
+        .wax-seal {
+            position: absolute;
+            top: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 55px;
+            height: 55px;
+            background: radial-gradient(circle, #fbbf24, #d97706);
+            border-radius: 50%;
+            z-index: 5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.6rem;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.4);
+        }
+
+        .hint-banner {
+            margin-top: 30px;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.1rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            font-weight: 600;
+            animation: pulseGlow 2s infinite ease-in-out;
+        }
+
+        .envelope-wrapper.activated .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        .envelope-wrapper.activated .wax-seal {
+            opacity: 0;
+            transform: translateX(-50%) scale(0);
+        }
+
+        .envelope-wrapper.vanished {
+            opacity: 0;
+            transform: translateY(-100vh) scale(0.5);
+            pointer-events: none;
+        }
+
+        /* --- MUSIC TOGGLE EQUALIZER --- */
+        .audio-control {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 10px;
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 100;
+            display: none;
+            width: 45px;
+            height: 45px;
+            justify-content: center;
+            align-items: center;
+            color: #fbbf24;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        /* --- SCROLLABLE TRIBUTE DASHBOARD (SCREEN 2) --- */
+        .dashboard-container {
+            opacity: 0;
+            transform: translateY(100px);
+            transition: all 1.2s cubic-bezier(0.215, 0.610, 0.355, 1) 0.5s;
+            width: 90%;
+            max-width: 650px;
+            margin: 40px auto;
+            display: none; 
+            flex-direction: column;
+            gap: 35px;
+            z-index: 2;
+            padding-bottom: 60px;
+        }
+
+        .dashboard-container.reveal {
+            opacity: 1;
+            transform: translateY(0);
+            display: flex;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 35px 25px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        /* --- 3D PHOTO CARDS STACK --- */
+        .card-deck-viewport {
+            width: 240px;
+            height: 300px;
+            margin: 20px auto 40px auto;
+            position: relative;
+        }
+
+        .photo-card {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: #ffffff;
+            padding: 12px 12px 35px 12px;
+            border-radius: 16px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-origin: center center;
+            opacity: 0;
+        }
+
+        .photo-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .photo-card.pos-1 { opacity: 1; z-index: 3; transform: translateZ(0) rotate(-3deg); }
+        .photo-card.pos-2 { opacity: 0.85; z-index: 2; transform: translateY(-10px) scale(0.95) rotate(4deg); }
+        .photo-card.pos-3 { opacity: 0.7; z-index: 1; transform: translateY(-20px) scale(0.9) rotate(-6deg); }
+
+        /* Scroll Card Style */
+        .scroll-card {
+            background: linear-gradient(135deg, #fffcf4 0%, #fef8e7 100%);
+            border: 2px solid #e2ba6e;
+            border-radius: 24px;
+            padding: 40px 30px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(226, 186, 110, 0.15), 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        h1 {
+            color: #ffffff;
+            font-size: 2.6rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        h1 span.gold {
+            background: linear-gradient(135deg, #ffe259, #ffa751);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .poem-title {
+            font-size: 1.4rem;
+            color: #b48523;
+            margin-bottom: 25px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .marathi-poem {
+            color: #3b2314;
+            font-size: 1.35rem;
+            line-height: 2.2;
+            font-weight: 600;
+            white-space: pre-line;
+            font-family: 'Georgia', serif;
+        }
+
+        .poem-signature {
+            margin-top: 25px;
+            font-size: 1.2rem;
+            color: #85581a;
+            font-weight: 700;
+            text-align: right;
+            padding-right: 15px;
+        }
+
+        .interactive-btn {
+            background: linear-gradient(135deg, #e11d48, #be123c);
+            color: #fff;
+            border: none;
+            padding: 14px 32px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(225, 29, 72, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .interactive-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(225, 29, 72, 0.5);
+        }
+
+        .secret-note-container {
+            height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: all 0.5s ease;
+        }
+
+        .secret-note-container.expand {
+            height: 95px;
+            opacity: 1;
+            margin-top: 25px;
+        }
+
+        .secret-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 4px solid #fbbf24;
+            padding: 15px;
+            border-radius: 8px;
+            color: #fbbf24;
+            font-style: italic;
+            font-size: 1.1rem;
+        }
+
+        /* --- ENGINE FX --- */
+        .fx-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; transform: scale(1.02); }
+        }
+
+        @keyframes explosionBurst {
+            0% { transform: translateY(0) translateX(0) scale(0.5); opacity: 1; }
+            100% { transform: translateY(var(--y)) translateX(var(--x)) scale(var(--s)) rotate(var(--r)); opacity: 0; }
+        }
+
+        @keyframes driftUp {
+            0% { transform: translateY(105vh) translateX(0) scale(0.4) rotate(0deg); opacity: 0; }
+            15% { opacity: 1; }
+            90% { opacity: 0.8; }
+            100% { transform: translateY(-15vh) translateX(var(--drift)) scale(1.2) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="orchestra" src="ab.m4a" loop></audio>
+
+    <!-- FLOATING AUDIO CONTROLLER -->
+    <div class="audio-control" id="audioToggle" onclick="toggleMute()">🔊</div>
+
+    <!-- SCREEN 1: 3D ENVELOPE -->
+    <div class="envelope-wrapper" id="envelopeWrapper" onclick="unfoldSurprise()">
+        <div class="envelope">
+            <div class="envelope-flap"></div>
+            <div class="wax-seal">❤️</div>
+            <div class="envelope-pockets"></div>
+        </div>
+        <div class="hint-banner">Tap to Open, Papa! ✉️</div>
+    </div>
+
+    <!-- SCREEN 2: SCROLLABLE CELEBRATION DASHBOARD -->
+    <div class="dashboard-container" id="dashboardScreen">
+        
+        <!-- CARD 1: HERO & LAYERED PHOTO CARDS -->
+        <div class="glass-card">
+            <div class="card-deck-viewport">
+                <div class="photo-card pos-1" id="pCard1"><img src="one.jpeg" alt="Papa 1"></div>
+                <div class="photo-card pos-2" id="pCard2"><img src="two.jpeg" alt="Papa 2"></div>
+                <div class="photo-card pos-3" id="pCard3"><img src="three.jpeg" alt="Papa 3"></div>
+            </div>
+            <h1>Happy Father's Day, <span class="gold">Papa!</span></h1>
+            <p style="color: #94a3b8; font-size: 1.1rem; margin-top: 10px;">👇 Scroll down, I wrote something for you...</p>
+        </div>
+
+        <!-- CARD 2: KHUSHI'S CUSTOM MARATHI POEM -->
+        <div class="scroll-card">
+            <div class="poem-title">खास पप्पांसाठी... ✨</div>
+            <div class="marathi-poem">पप्पा... ❤️
+माझ्या प्रत्येक स्वप्नाला उंच भरारी देणारे तुम्ही,
+माझ्या प्रत्येक अडचणीत खंबीरपणे उभे राहणारे तुम्ही...
+स्वतःचे सुख बाजूला ठेवून,
+माझ्या आनंदासाठी जगणारे तुम्ही...
+पप्पा,
+तुम्ही माझी ताकद,
+माझा अभिमान,
+आणि माझ्या आयुष्यातील सर्वात सुंदर आशीर्वाद आहात.
+❤️ हॅपी फादर्स डे पप्पा ❤️</div>
+            <div class="poem-signature">– तुमची खुशी</div>
+        </div>
+
+        <!-- CARD 3: INTERACTIVE SECRET NOTES -->
+        <div class="glass-card">
+            <button class="interactive-btn" onclick="revealReason()">Click for more surprises! 💖</button>
+            <div class="secret-note-container" id="secretContainer">
+                <div class="secret-card" id="secretText">
+                    "You are my absolute hero, Papa! Always have been, always will be."
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const specialNotes = [
+            "Thank you for always believing in me, even when I doubt myself. 🙏",
+            "You are the strongest and most resilient person I know, Papa! 💪",
+            "Your wisdom and words guide me through every hurdle. 🌟",
+            "I am incredibly proud to be your child. Love you to infinity! 🚀",
+            "Thank you for every single sacrifice you make for our smiles. ❤️"
+        ];
+        let noteIndex = 0;
+
+        function unfoldSurprise() {
+            const wrapper = document.getElementById('envelopeWrapper');
+            const dashboard = document.getElementById('dashboardScreen');
+            const audio = document.getElementById('orchestra');
+            const audioBtn = document.getElementById('audioToggle');
+
+            wrapper.classList.add('activated');
+            
+            // Play track
+            audio.play().then(() => {
+                audioBtn.style.display = 'flex';
+            }).catch(err => {
+                // Fallback indicator if browser blocks auto-audio early
+                audioBtn.style.display = 'flex';
+                audioBtn.innerText = "🔇";
+            });
+
+            // Fire explosion particles
+            for(let i=0; i<35; i++) { generateExplosionParticle(); }
+
+            setTimeout(() => {
+                wrapper.classList.add('vanished');
+                document.body.style.overflowY = 'auto';
+                document.body.style.display = 'block';
+                dashboard.classList.add('reveal');
+                
+                startAmbientAtmosphere();
+                startCardShuffler();
+            }, 1100);
+        }
+
+        function toggleMute() {
+            const audio = document.getElementById('orchestra');
+            const btn = document.getElementById('audioToggle');
+            if (audio.paused) {
+                audio.play();
+                btn.innerText = "🔊";
+            } else {
+                audio.pause();
+                btn.innerText = "🔇";
+            }
+        }
+
+        function startCardShuffler() {
+            const card1 = document.getElementById('pCard1');
+            const card2 = document.getElementById('pCard2');
+            const card3 = document.getElementById('pCard3');
+            let state = 1;
+
+            setInterval(() => {
+                if (state === 1) {
+                    card1.className = "photo-card pos-3";
+                    card2.className = "photo-card pos-1";
+                    card3.className = "photo-card pos-2";
+                    state = 2;
+                } else if (state === 2) {
+                    card1.className = "photo-card pos-2";
+                    card2.className = "photo-card pos-3";
+                    card3.className = "photo-card pos-1";
+                    state = 3;
+                } else {
+                    card1.className = "photo-card pos-1";
+                    card2.className = "photo-card pos-2";
+                    card3.className = "photo-card pos-3";
+                    state = 1;
+                }
+            }, 3000);
+        }
+
+        function startAmbientAtmosphere() {
+            setInterval(() => {
+                const item = document.createElement('div');
+                item.classList.add('fx-particle');
+                item.innerHTML = ['❤️','💖','✨','💝'][Math.floor(Math.random() * 4)];
+                item.style.left = Math.random() * 100 + 'vw';
+                item.style.top = '105vh';
+                item.style.fontSize = (Math.random() * 1.2 + 0.8) + 'rem';
+                item.style.setProperty('--drift', ((Math.random() - 0.5) * 150) + 'px');
+                item.style.animation = `driftUp ${Math.random() * 2 + 4}s linear forwards`;
+                
+                document.body.appendChild(item);
+                setTimeout(() => item.remove(), 6000);
+            }, 400);
+        }
+
+        function generateExplosionParticle() {
+            const p = document.createElement('div');
+            p.classList.add('fx-particle');
+            p.innerHTML = ['❤️','✨','⭐','🟡','💖'][Math.floor(Math.random() * 5)];
+            p.style.left = '50vw';
+            p.style.top = '50vh';
+            p.style.fontSize = (Math.random() * 1.5 + 0.8) + 'rem';
+            
+            p.style.setProperty('--x', ((Math.random() - 0.5) * 500) + 'px');
+            p.style.setProperty('--y', ((Math.random() - 0.5) * 500) + 'px');
+            p.style.setProperty('--s', Math.random() * 1.5 + 0.5);
+            p.style.setProperty('--r', (Math.random() * 360) + 'deg');
+            
+            p.style.animation = `explosionBurst ${Math.random() * 1.2 + 0.8}s cubic-bezier(0.1, 0.8, 0.3, 1) forwards`;
+            document.body.appendChild(p);
+            setTimeout(() => p.remove(), 2000);
+        }
+
+        function revealReason() {
+            const container = document.getElementById('secretContainer');
+            const textElement = document.getElementById('secretText');
+            
+            container.classList.remove('expand');
+            setTimeout(() => {
+                textElement.innerText = specialNotes[noteIndex];
+                noteIndex = (noteIndex + 1) % specialNotes.length;
+                container.classList.add('expand');
+            }, 200);
+        }
+    </script>
+</body>
+</html>
